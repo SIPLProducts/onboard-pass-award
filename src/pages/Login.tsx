@@ -117,8 +117,12 @@ const Login = () => {
           description: 'An account with this email already exists. Please sign in instead.',
         });
       } else {
+        const description = error.code === 'unexpected_failure' || error.message?.includes('Database error saving new user')
+          ? 'Could not save your account. Check that your employee ID is not already registered, or ask HR to verify it.'
+          : error.message || 'Please try again.';
+        setErrors({ signup: description });
         toast.error('Signup failed', {
-          description: error.message || 'Please try again.',
+          description,
         });
       }
     } else {
@@ -270,6 +274,7 @@ const Login = () => {
 
               <TabsContent value="signup">
                 <form onSubmit={handleSignup} className="space-y-4">
+                  {errors.signup && <p role="alert" className="text-sm text-destructive">{errors.signup}</p>}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="full-name">Full Name</Label>
@@ -301,6 +306,7 @@ const Login = () => {
                         />
                       </div>
                       {errors.employeeId && <p className="text-sm text-destructive">{errors.employeeId}</p>}
+                      <p className="text-xs text-muted-foreground">Use your own unique employee ID. Already registered? Sign in instead.</p>
                     </div>
                   </div>
 
